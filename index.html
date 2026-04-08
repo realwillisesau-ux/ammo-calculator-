@@ -1,0 +1,98 @@
+import { useState } from "react";
+
+export default function AmmoCalculatorApp() {
+  const [buy, setBuy] = useState(0);
+  const [sell, setSell] = useState(0);
+  const [qty, setQty] = useState(120);
+  const [taxRate, setTaxRate] = useState(0.037);
+  const [listingRate, setListingRate] = useState(0.028);
+  const [minProfit, setMinProfit] = useState(100);
+  const [result, setResult] = useState(null);
+
+  const calculate = () => {
+    const totalSell = sell * qty;
+    const tax = totalSell * taxRate;
+    const listingFee = totalSell * listingRate;
+    const net = totalSell - tax - listingFee;
+    const totalBuy = buy * qty;
+
+    const profit = net - totalBuy;
+    const perRound = profit / qty;
+
+    let status = "";
+    if (perRound >= minProfit + 20) status = "🔥 STRONG BUY";
+    else if (perRound >= minProfit) status = "✅ GOOD DEAL";
+    else status = "❌ SKIP";
+
+    setResult({ profit, perRound, tax, listingFee, status });
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
+        <h1 className="text-2xl font-bold mb-4 text-center">Ammo Profit Tool</h1>
+
+        <input
+          type="number"
+          placeholder="Buy price"
+          className="border p-3 w-full mb-2 rounded-xl"
+          onChange={(e) => setBuy(Number(e.target.value))}
+        />
+
+        <input
+          type="number"
+          placeholder="Sell price"
+          className="border p-3 w-full mb-2 rounded-xl"
+          onChange={(e) => setSell(Number(e.target.value))}
+        />
+
+        <input
+          type="number"
+          placeholder="Quantity (default 120)"
+          className="border p-3 w-full mb-2 rounded-xl"
+          onChange={(e) => setQty(Number(e.target.value) || 120)}
+        />
+
+        <input
+          type="number"
+          step="0.001"
+          placeholder="Tax rate (e.g. 0.037)"
+          className="border p-3 w-full mb-2 rounded-xl"
+          onChange={(e) => setTaxRate(Number(e.target.value) || 0.037)}
+        />
+
+        <input
+          type="number"
+          step="0.001"
+          placeholder="Listing fee rate (e.g. 0.028)"
+          className="border p-3 w-full mb-2 rounded-xl"
+          onChange={(e) => setListingRate(Number(e.target.value) || 0.028)}
+        />
+
+        <input
+          type="number"
+          placeholder="Min profit per round (e.g. 100)"
+          className="border p-3 w-full mb-4 rounded-xl"
+          onChange={(e) => setMinProfit(Number(e.target.value) || 100)}
+        />
+
+        <button
+          onClick={calculate}
+          className="bg-blue-600 text-white p-3 w-full rounded-xl text-lg font-semibold"
+        >
+          Calculate
+        </button>
+
+        {result && (
+          <div className="mt-5 p-4 bg-gray-50 rounded-xl">
+            <p className="text-lg font-semibold">{result.status}</p>
+            <p>Total Profit: {Math.round(result.profit)}</p>
+            <p>Profit per Round: {Math.round(result.perRound)}</p>
+            <p>Tax Paid: {Math.round(result.tax)}</p>
+            <p>Listing Fee: {Math.round(result.listingFee)}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
